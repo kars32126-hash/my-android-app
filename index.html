@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11152f">
+  <meta name="description" content="Download U Fan for Android.">
+  <title>U Fan — Download for Android</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#fff;
+      background:radial-gradient(ellipse at 15% 15%,#174b91 0,transparent 38%),
+                 radial-gradient(ellipse at 85% 25%,#8e286f 0,transparent 34%),
+                 linear-gradient(135deg,#090d20,#17112e 55%,#0c1631);
+      display:grid;place-items:center;padding:28px}
+    .card{width:min(100%,480px);text-align:center;padding:38px 28px 30px;border:1px solid #ffffff25;
+      border-radius:30px;background:#ffffff0d;box-shadow:0 24px 80px #0007;backdrop-filter:blur(12px)}
+    .logo{width:156px;height:156px;object-fit:contain;border-radius:28px;background:#fff;padding:7px;
+      box-shadow:0 12px 36px #0005}
+    h1{font-size:clamp(36px,8vw,52px);margin:20px 0 7px;letter-spacing:-1.5px}
+    .sub{margin:0;color:#c9d4f5;font-size:16px}
+    .download{display:flex;align-items:center;justify-content:center;gap:12px;margin:30px auto 14px;
+      width:100%;max-width:330px;padding:17px 22px;border-radius:16px;text-decoration:none;color:#fff;
+      font-weight:800;font-size:18px;letter-spacing:.3px;background:linear-gradient(100deg,#087ee8,#d83f9d);
+      box-shadow:0 10px 30px #5b4bda66;transition:transform .18s,filter .18s}
+    .download:hover{transform:translateY(-2px);filter:brightness(1.1)}
+    .download svg{width:23px;height:23px}
+    .meta{color:#c6cce2;font-size:13px;margin-top:12px}
+    .foot{margin-top:30px;padding-top:20px;border-top:1px solid #ffffff20;color:#aeb8d5;font-size:12px}
+    @media(max-width:420px){.card{padding:30px 20px}.logo{width:138px;height:138px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="ufan-logo.png" alt="U Fan app logo">
+    <h1>U Fan</h1>
+    <p class="sub">Your app is ready. Download it for Android.</p>
+    <a class="download"
+       href="https://github.com/kars32126-hash/my-android-app/releases/download/v1.0.0/app-debug.apk"
+       aria-label="Download U Fan APK">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 18v2h16v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      DOWNLOAD APK
+    </a>
+    <div class="meta">Android APK · Version 1.0.0</div>
+    <div class="foot">U Fan · Official download page</div>
+  </main>
+</body>
+</html>
