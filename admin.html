@@ -2,7 +2,11 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-name" content="U Fan Admin">
+<meta name="theme-color" content="#312e81">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237e22ce'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M64 17 100 31v27c0 25-15 43-36 53C43 101 28 83 28 58V31z' fill='white' opacity='.97'/%3E%3Crect x='43' y='43' width='42' height='37' rx='6' fill='%23312e81'/%3E%3Cpath d='M50 70V59h7v11m6 0V51h7v19m6 0V56h5v14' stroke='%23c4b5fd' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23312e81'/%3E%3Cpath d='M64 17 100 31v27c0 25-15 43-36 53C43 101 28 83 28 58V31z' fill='white'/%3E%3Crect x='43' y='43' width='42' height='37' rx='6' fill='%23312e81'/%3E%3Cpath d='M50 70V59h7v11m6 0V51h7v19m6 0V56h5v14' stroke='%23c4b5fd' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>U Fan — Firebase Admin Panel</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -89,7 +93,16 @@ input,select,textarea,button{max-width:100%}
 
 <div id="loginView" class="login">
   <div class="loginbox">
-    <h1>U Fan Admin</h1>
+    <div style="display:flex;justify-content:center;margin:0 0 12px">
+      <svg role="img" aria-label="U Fan Admin Panel logo" viewBox="0 0 128 128" width="88" height="88" style="display:block;border-radius:22px;box-shadow:0 8px 22px #312e8133">
+        <defs><linearGradient id="ufAdminLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4f46e5"/><stop offset="1" stop-color="#7e22ce"/></linearGradient></defs>
+        <rect width="128" height="128" rx="28" fill="url(#ufAdminLogoGradient)"/>
+        <path d="M64 17 100 31v27c0 25-15 43-36 53C43 101 28 83 28 58V31z" fill="#fff"/>
+        <rect x="43" y="43" width="42" height="37" rx="6" fill="#312e81"/>
+        <path d="M50 70V59h7v11m6 0V51h7v19m6 0V56h5v14" stroke="#c4b5fd" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 style="text-align:center">U Fan Admin</h1>
     <p class="muted">Existing Firebase email/password login — unchanged.</p>
     <div class="form">
       <input id="email" type="email" placeholder="Admin Gmail / Email">
@@ -1736,7 +1749,12 @@ function renderRechargeRequests() {
 
   let list = rechargeRequests.slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 
-  if (filter !== "all") {
+  if (filter === "pending") {
+    // Pending actions come only from the live recharge_requests queue.
+    // recharge_history can contain older/duplicate transaction snapshots and
+    // must not keep a rejected request visible in the Pending list.
+    list = list.filter(r => r._source === "recharge_requests" && String(r.status || "pending").toLowerCase() === "pending");
+  } else if (filter !== "all") {
     list = list.filter(r => String(r.status || "pending").toLowerCase() === filter);
   }
 
@@ -1832,7 +1850,17 @@ async function rejectRechargeRequest(requestId) {
 
   try {
     await callRechargeCallable("adminRejectRechargeRequest", { requestId, reason });
-    alert("Recharge request rejected successfully!");
+
+    // Reflect the confirmed server result immediately so the item disappears
+    // from Pending without waiting for the realtime snapshot to arrive.
+    const rejectedAt = Date.now();
+    rechargeRequests = rechargeRequests.map(item => {
+      if (String(item.id) !== String(requestId)) return item;
+      return { ...item, status: "rejected", rejectedAt, rejectionReason: reason, _adminRejectedLocally: true };
+    });
+    updateRechargeRequestsBadge();
+    renderRechargeRequests();
+    alert("Recharge request rejected successfully. It has been removed from Pending.");
   } catch (err) {
     console.error("Cloud function rejection failed:", err);
     alert("Failed to reject recharge request: " + (err.message || err) + "\n\nNo database changes were made.");
